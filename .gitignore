@@ -1,0 +1,8 @@
+target/
+tools/
+*.class
+.idea/
+.vscode/
+*.iml
+~$*
+docs/informe/*.pdf.tmp
