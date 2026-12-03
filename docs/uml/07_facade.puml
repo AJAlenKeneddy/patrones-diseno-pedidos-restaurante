@@ -1,0 +1,20 @@
+@startuml 07_facade
+!include _estilo.iuml
+title Facade - Pedido express en una sola llamada
+
+class ClienteSimple <<p. ej. botón "Repetir pedido">>
+class PedidoFacade <<Facade>> {
+  +pedidoExpress(cliente, direccion, categoria,\n  variante, extras, pasarela) : Pedido
+}
+package "Subsistema" {
+  class PedidoController
+  abstract class ProductoFactory
+  abstract class ExtraDecorator
+  interface PasarelaPago
+}
+ClienteSimple ..> PedidoFacade : 1 llamada
+PedidoFacade --> PedidoController : crearPedido, agregarProducto,\npagar, avanzarEstado
+PedidoFacade --> "*" ProductoFactory : crear(variante)
+PedidoFacade ..> ExtraDecorator : aplica extras
+PedidoFacade ..> PasarelaPago : la pasa al controlador
+@enduml

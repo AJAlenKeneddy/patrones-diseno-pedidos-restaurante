@@ -1,0 +1,77 @@
+@startuml 01_clases_general
+!include _estilo.iuml
+title Diagrama de clases general - Sistema de Pedidos (dependencias hacia interfaces)
+
+package app {
+  class Main <<raíz de composición>>
+}
+package controlador {
+  class PedidoController <<GRASP Controlador>> {
+    +crearPedido()
+    +agregarProducto()
+    +aplicarDescuento()
+    +pagar()
+    +avanzarEstado()
+    +cancelar()
+  }
+}
+package servicio {
+  class ServicioPago <<Fabricación Pura>>
+  class ServicioNotificaciones <<Fabricación Pura>>
+}
+package repositorio {
+  interface RepositorioPedidos
+  class PedidoRepositorioEnMemoria <<Fabricación Pura>>
+}
+package modelo {
+  class Pedido <<Experto / Creador>> {
+    +agregar(p, cant) : LineaPedido
+    +subtotal() : BigDecimal
+    +total() : BigDecimal
+    +avanzar()
+  }
+  class LineaPedido <<Experto>> {
+    +importe() : BigDecimal
+  }
+  interface Producto
+  class Cliente <<record>>
+  class DatosEntrega <<record>>
+}
+package creacional {
+  abstract class ProductoFactory
+  class PedidoBuilder
+  class GeneradorIdPedido <<Singleton>>
+}
+package estructural {
+  abstract class ExtraDecorator
+  interface PasarelaPago
+  class PedidoFacade
+}
+package comportamiento {
+  interface EstadoPedido
+  interface EstrategiaDescuento
+  interface ObservadorPedido
+}
+
+Main ..> PedidoController : crea e inyecta
+PedidoController --> RepositorioPedidos
+PedidoController --> ServicioPago
+PedidoController --> ServicioNotificaciones
+PedidoController ..> PedidoBuilder
+RepositorioPedidos <|.. PedidoRepositorioEnMemoria
+ServicioPago ..> PasarelaPago
+ServicioNotificaciones --> "*" ObservadorPedido
+Pedido *-- "*" LineaPedido
+LineaPedido --> Producto
+Pedido --> Cliente
+Pedido *-- DatosEntrega
+Pedido --> EstadoPedido
+Pedido --> EstrategiaDescuento
+Pedido o-- "*" ObservadorPedido
+ProductoFactory ..> Producto : crea
+ExtraDecorator ..|> Producto
+ExtraDecorator o--> Producto
+PedidoBuilder ..> Pedido : crea
+PedidoFacade --> PedidoController
+PedidoFacade --> ProductoFactory
+@enduml

@@ -1,0 +1,51 @@
+@startuml 11_secuencia_flujo
+!include _estilo.iuml
+skinparam sequenceMessageAlign left
+title Secuencia: crearPedido -> pagar -> avanzarEstado
+
+actor Cliente
+participant "PedidoController\n<<GRASP Controlador>>" as C
+participant "PedidoBuilder" as B
+participant "ServicioNotificaciones" as N
+participant "Repositorio\nPedidos" as R
+participant "Pedido" as P
+participant "ServicioPago" as SP
+participant "YapeAdapter\n<<Adapter>>" as Y
+participant "YapeApiExterna" as YE
+participant "Registrado\n<<State>>" as E
+participant "Observadores\n(Cliente, Cocina,\nRepartidor)" as O
+
+== crearPedido ==
+Cliente -> C : crearPedido(ana, opciones)
+C -> B : nuevo(id, ana).paraDelivery(...).build()
+B --> C : pedido
+C -> N : suscribir(pedido)
+N -> P : agregarObservador(o) x3
+C -> R : guardar(pedido)
+Cliente -> C : agregarProducto(id, combo, 2)
+C -> P : agregar(combo, 2)
+note right of P : GRASP Creador:\ncrea LineaPedido
+
+== pagar ==
+Cliente -> C : pagar(id, yapeAdapter)
+C -> R : buscarPorId(id)
+C -> SP : pagar(pedido, yapeAdapter)
+SP -> P : total()
+note right of P : GRASP Experto
+SP -> Y : cobrar(id, 66.29)
+Y -> YE : solicitarCobro(cel, 6629, glosa)
+YE --> Y : "YP-1001"
+Y --> SP : ResultadoPago(aprobado)
+SP -> P : registrarPago("YP-1001")
+C -> R : guardar(pedido)
+
+== avanzarEstado ==
+Cliente -> C : avanzarEstado(id)
+C -> P : avanzar()
+P -> E : avanzar(this)
+E --> P : new EnPreparacion()
+P -> P : cambiarA(enPreparacion)
+P -> O : actualizar(evento)
+note right of O : SMS al cliente\nCocina: preparar
+C -> R : guardar(pedido)
+@enduml

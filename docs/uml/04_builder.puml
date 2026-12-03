@@ -1,0 +1,38 @@
+@startuml 04_builder
+!include _estilo.iuml
+title Builder - Pedido con datos opcionales
+
+class PedidoBuilder <<Builder>> {
+  -id : String
+  -cliente : Cliente
+  -direccion : String
+  -referencia : String
+  -notas : String
+  +{static} nuevo(id, cliente) : PedidoBuilder
+  +paraDelivery(direccion) : PedidoBuilder
+  +conReferencia(texto) : PedidoBuilder
+  +conNotas(texto) : PedidoBuilder
+  +build() : Pedido
+}
+class Pedido <<Product>>
+class DatosEntrega <<record>> {
+  direccion, referencia, notas, costoEnvio
+}
+class PedidoController <<Director>> {
+  +crearPedido(cliente, opciones) : Pedido
+}
+enum ConfiguracionRestaurante
+
+PedidoController ..> PedidoBuilder : usa
+PedidoBuilder ..> Pedido : <<create>>
+PedidoBuilder ..> DatosEntrega : <<create>>
+PedidoBuilder ..> ConfiguracionRestaurante : costo delivery
+Pedido *-- DatosEntrega
+
+note bottom of PedidoController
+  controlador.crearPedido(ana, b -> b
+      .paraDelivery("Av. Petit Thouars 116")
+      .conReferencia("Frente a la UTP")
+      .conNotas("Sin cebolla"));
+end note
+@enduml

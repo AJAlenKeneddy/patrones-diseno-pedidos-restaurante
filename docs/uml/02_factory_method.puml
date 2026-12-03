@@ -1,0 +1,47 @@
+@startuml 02_factory_method
+!include _estilo.iuml
+title Factory Method - Creación de productos
+
+interface Producto <<modelo>> {
+  +nombre() : String
+  +precio() : BigDecimal
+  +categoria() : Categoria
+}
+abstract class ProductoFactory <<Creator>> {
+  +crear(variante : String) : Producto {final}
+  +variantes() : Set<String>
+  #carta() : Map<String, ItemCarta> {abstract}
+  #instanciar(item : ItemCarta) : Producto {abstract}
+}
+class HamburguesaFactory <<ConcreteCreator>> {
+  #instanciar(item) : Producto
+}
+class PizzaFactory <<ConcreteCreator>> {
+  #instanciar(item) : Producto
+}
+class BebidaFactory <<ConcreteCreator>> {
+  #instanciar(item) : Producto
+}
+class Hamburguesa <<ConcreteProduct>>
+class Pizza <<ConcreteProduct>>
+class Bebida <<ConcreteProduct>>
+class ProductoNoDisponibleException
+
+ProductoFactory <|-- HamburguesaFactory
+ProductoFactory <|-- PizzaFactory
+ProductoFactory <|-- BebidaFactory
+Producto <|.. Hamburguesa
+Producto <|.. Pizza
+Producto <|.. Bebida
+HamburguesaFactory ..> Hamburguesa : <<create>>
+PizzaFactory ..> Pizza : <<create>>
+BebidaFactory ..> Bebida : <<create>>
+ProductoFactory ..> Producto
+ProductoFactory ..> ProductoNoDisponibleException : <<throws>>
+
+note top of ProductoFactory
+  crear() normaliza y valida la variante
+  y delega en el método fábrica instanciar().
+  Nueva categoría = nueva subclase (OCP).
+end note
+@enduml

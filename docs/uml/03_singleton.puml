@@ -1,0 +1,47 @@
+@startuml 03_singleton
+!include _estilo.iuml
+title Singleton - Generador de ids y configuración (thread-safe)
+
+class GeneradorIdPedido <<Singleton>> {
+  -contador : AtomicInteger
+  -GeneradorIdPedido()
+  +{static} getInstancia() : GeneradorIdPedido
+  +siguiente() : String
+  +get() : String
+}
+class Holder <<static nested>> {
+  -{static} INSTANCIA : GeneradorIdPedido
+}
+interface "Supplier<String>" as Supplier
+enum ConfiguracionRestaurante <<Singleton>> {
+  INSTANCIA
+  +nombre() : String
+  +costoDelivery() : BigDecimal
+  +porcentajeEstudiante() : BigDecimal
+  +porcentajeHappyHour() : BigDecimal
+  +inicioHappyHour() : LocalTime
+  +finHappyHour() : LocalTime
+}
+class PedidoController
+class PedidoBuilder
+class DescuentoEstudiante
+class DescuentoHappyHour
+
+Supplier <|.. GeneradorIdPedido
+GeneradorIdPedido +-- Holder
+Holder --> GeneradorIdPedido : crea una sola vez
+PedidoController --> Supplier : inyectado (DIP)
+PedidoBuilder ..> ConfiguracionRestaurante
+DescuentoEstudiante ..> ConfiguracionRestaurante
+DescuentoHappyHour ..> ConfiguracionRestaurante
+
+note right of Holder
+  Initialization-on-demand holder:
+  la JVM inicializa Holder una sola vez
+  y de forma segura entre hilos.
+end note
+note bottom of ConfiguracionRestaurante
+  Enum singleton (Bloch):
+  thread-safe y a prueba de reflexión.
+end note
+@enduml

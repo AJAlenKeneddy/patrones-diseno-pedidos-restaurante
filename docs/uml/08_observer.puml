@@ -1,0 +1,43 @@
+@startuml 08_observer
+!include _estilo.iuml
+title Observer - Avisos de cambio de estado
+
+class Pedido <<Subject>> {
+  -observadores : List<ObservadorPedido>
+  +agregarObservador(o : ObservadorPedido)
+  +quitarObservador(o : ObservadorPedido)
+  -notificar(anterior, nuevo)
+}
+interface ObservadorPedido <<Observer>> {
+  +actualizar(evento : EventoPedido)
+}
+class EventoPedido <<record>> {
+  idPedido, cliente, entrega
+  estadoAnterior, estadoNuevo
+}
+class NotificadorCliente <<ConcreteObserver>>
+class PantallaCocina <<ConcreteObserver>>
+class AppRepartidor <<ConcreteObserver>>
+class ServicioNotificaciones <<Fabricación Pura>> {
+  -suscriptores : List<ObservadorPedido>
+  +suscribir(pedido : Pedido)
+}
+
+Pedido o--> "*" ObservadorPedido
+Pedido ..> EventoPedido : <<create>>
+ObservadorPedido ..> EventoPedido
+ObservadorPedido <|.. NotificadorCliente
+ObservadorPedido <|.. PantallaCocina
+ObservadorPedido <|.. AppRepartidor
+ServicioNotificaciones --> "*" ObservadorPedido
+ServicioNotificaciones ..> Pedido : agregarObservador()
+
+note bottom of PantallaCocina
+  Solo reacciona a "En preparación"
+  y a "Cancelado" desde preparación.
+end note
+note bottom of AppRepartidor
+  Solo reacciona a "En camino" y
+  "Entregado" si es delivery.
+end note
+@enduml

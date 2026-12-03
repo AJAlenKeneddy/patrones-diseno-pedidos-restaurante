@@ -1,0 +1,32 @@
+@startuml 12_estados_pedido
+!include _estilo.iuml
+title Diagrama de estados del Pedido
+
+state "Registrado" as Registrado
+state "En preparación" as EnPreparacion
+state "En camino" as EnCamino
+state "Entregado" as Entregado
+state "Cancelado" as Cancelado
+
+Registrado : admite agregar productos,
+Registrado : aplicar descuento y pagar
+
+[*] --> Registrado : crearPedido()
+Registrado --> EnPreparacion : avanzar() [pagado]
+Registrado --> Cancelado : cancelar()
+EnPreparacion --> EnCamino : avanzar() [delivery]
+EnPreparacion --> Entregado : avanzar() [recojo en tienda]
+EnPreparacion --> Cancelado : cancelar()
+EnCamino --> Entregado : avanzar()
+Entregado --> [*]
+Cancelado --> [*]
+
+note right of EnCamino
+  cancelar() lanza
+  TransicionInvalidaException
+end note
+note left of Registrado
+  avanzar() sin pagar lanza
+  TransicionInvalidaException
+end note
+@enduml

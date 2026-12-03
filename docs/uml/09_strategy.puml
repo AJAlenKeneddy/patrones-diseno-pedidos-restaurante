@@ -1,0 +1,43 @@
+@startuml 09_strategy
+!include _estilo.iuml
+title Strategy - Políticas de descuento
+
+class Pedido <<Context>> {
+  -estrategiaDescuento : EstrategiaDescuento
+  +aplicarDescuento(e : EstrategiaDescuento)
+  +descuento() : BigDecimal
+  +total() : BigDecimal
+}
+interface EstrategiaDescuento <<Strategy>> {
+  +calcular(subtotal : BigDecimal) : BigDecimal
+  +descripcion() : String
+}
+class SinDescuento
+class DescuentoEstudiante {
+  -porcentaje : BigDecimal
+}
+class DescuentoCupon {
+  -codigo : String
+  -montoFijo : BigDecimal
+  -compraMinima : BigDecimal
+}
+class DescuentoHappyHour {
+  -reloj : Clock
+  -inicio : LocalTime
+  -fin : LocalTime
+  -porcentaje : BigDecimal
+}
+
+Pedido o--> "1" EstrategiaDescuento
+EstrategiaDescuento <|.. SinDescuento
+EstrategiaDescuento <|.. DescuentoEstudiante
+EstrategiaDescuento <|.. DescuentoCupon
+EstrategiaDescuento <|.. DescuentoHappyHour
+
+note right of Pedido
+  total = subtotal
+        - estrategia.calcular(subtotal)
+        + costoEnvio
+  (el descuento nunca supera el subtotal)
+end note
+@enduml

@@ -1,0 +1,45 @@
+@startuml 05_decorator
+!include _estilo.iuml
+title Decorator - Extras de un producto
+
+interface Producto <<Component>> {
+  +nombre() : String
+  +precio() : BigDecimal
+  +descripcion() : String
+  +categoria() : Categoria
+}
+abstract class ProductoBase
+class Hamburguesa <<ConcreteComponent>>
+abstract class ExtraDecorator <<Decorator>> {
+  -envuelto : Producto
+  +precio() : BigDecimal
+  +descripcion() : String
+  #costoExtra() : BigDecimal {abstract}
+  #nombreExtra() : String {abstract}
+}
+class ConQueso {
+  #costoExtra() : S/ 2.50
+}
+class ConTocino {
+  #costoExtra() : S/ 3.50
+}
+class AgrandarCombo {
+  #costoExtra() : S/ 7.90
+}
+
+Producto <|.. ProductoBase
+ProductoBase <|-- Hamburguesa
+Producto <|.. ExtraDecorator
+ExtraDecorator o--> "1" Producto : envuelto
+ExtraDecorator <|-- ConQueso
+ExtraDecorator <|-- ConTocino
+ExtraDecorator <|-- AgrandarCombo
+
+note right of ExtraDecorator
+  precio() = envuelto.precio() + costoExtra()
+  descripcion() = envuelto.descripcion() + " + " + nombreExtra()
+  ----
+  new AgrandarCombo(new ConTocino(new ConQueso(clasica)))
+  15.90 + 2.50 + 3.50 + 7.90 = S/ 29.80
+end note
+@enduml

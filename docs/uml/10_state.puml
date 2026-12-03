@@ -1,0 +1,42 @@
+@startuml 10_state
+!include _estilo.iuml
+title State - Estados del pedido (estructura)
+
+class Pedido <<Context>> {
+  -estado : EstadoPedido
+  +avanzar()
+  +cancelar()
+  -cambiarA(nuevo : EstadoPedido)
+}
+interface EstadoPedido <<State>> {
+  +nombre() : String
+  +avanzar(p : Pedido) : EstadoPedido
+  +cancelar(p : Pedido) : EstadoPedido
+  +admiteCambios() : boolean
+  +esFinal() : boolean
+}
+abstract class EstadoBase {
+  +avanzar(p) : lanza excepción
+  +cancelar(p) : lanza excepción
+}
+class Registrado
+class EnPreparacion
+class EnCamino
+class Entregado
+class Cancelado
+class TransicionInvalidaException
+
+Pedido o--> "1" EstadoPedido
+EstadoPedido <|.. EstadoBase
+EstadoBase <|-- Registrado
+EstadoBase <|-- EnPreparacion
+EstadoBase <|-- EnCamino
+EstadoBase <|-- Entregado
+EstadoBase <|-- Cancelado
+EstadoBase ..> TransicionInvalidaException : <<throws>>
+
+note right of EstadoBase
+  Por defecto ninguna transición está permitida;
+  cada estado sobrescribe SOLO las que acepta.
+end note
+@enduml

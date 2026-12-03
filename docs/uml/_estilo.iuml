@@ -1,0 +1,26 @@
+!pragma layout smetana
+skinparam dpi 150
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam roundcorner 6
+skinparam ArrowColor #37474F
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #37474F
+  HeaderBackgroundColor #E3F2FD
+}
+skinparam interface {
+  BackgroundColor #FFF8E1
+  BorderColor #8D6E63
+}
+skinparam package {
+  BackgroundColor #FAFAFA
+  BorderColor #90A4AE
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #BDB76B
+}
+hide empty members

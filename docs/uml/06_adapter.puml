@@ -1,0 +1,43 @@
+@startuml 06_adapter
+!include _estilo.iuml
+title Adapter - Pasarelas de pago externas
+
+class ServicioPago <<Client>> {
+  +pagar(pedido, pasarela : PasarelaPago) : ResultadoPago
+}
+interface PasarelaPago <<Target>> {
+  +cobrar(idPedido : String, monto : BigDecimal) : ResultadoPago
+  +nombre() : String
+}
+class ResultadoPago <<record>> {
+  aprobado : boolean
+  medio : String
+  codigoOperacion : String
+  mensaje : String
+}
+class YapeAdapter <<Adapter>> {
+  -api : YapeApiExterna
+  -celularPagador : String
+  +cobrar(idPedido, monto) : ResultadoPago
+}
+class TarjetaAdapter <<Adapter>> {
+  -sdk : NiubizSDK
+  -tokenTarjeta : String
+  +cobrar(idPedido, monto) : ResultadoPago
+}
+package "externo (no modificable)" {
+  class YapeApiExterna <<Adaptee>> {
+    +solicitarCobro(celular : String, centimos : int, glosa : String) : String
+  }
+  class NiubizSDK <<Adaptee>> {
+    +authorize(token : String, amount : double, currency : String) : Map
+  }
+}
+
+ServicioPago --> PasarelaPago
+PasarelaPago ..> ResultadoPago
+PasarelaPago <|.. YapeAdapter
+PasarelaPago <|.. TarjetaAdapter
+YapeAdapter --> YapeApiExterna : soles a céntimos;\nexcepción a rechazo
+TarjetaAdapter --> NiubizSDK : BigDecimal a double;\ncódigo 000 a aprobado
+@enduml
