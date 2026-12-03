@@ -6,3 +6,4 @@ tools/
 *.iml
 ~$*
 docs/informe/*.pdf.tmp
+__pycache__/
